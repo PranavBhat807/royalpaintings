@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auraleaf Artistry — Celestial Atelier of Handmade Paintings</title>
+  <meta name="description"
+    content="Original handmade paintings, crafted slowly in a Bengaluru atelier. Enter a celestial gallery of colour and light.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="page-home">
+
+  <!-- ==================== PRELOADER ==================== -->
+  <div class="loader" id="loader">
+    <div class="loader__inner">
+      <svg class="loader__mark" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#F1D9A3" />
+            <stop offset="100%" stop-color="#D4AF6A" />
+          </linearGradient>
+        </defs>
+        <circle class="loader__ring" cx="50" cy="50" r="42" fill="none" stroke="url(#goldGrad)" stroke-width=".6"
+          opacity=".4" />
+        <path class="loader__leaf" d="M50 14c-14 14-20 26-20 38s6 24 20 34c14-10 20-22 20-34s-6-24-20-38z" fill="none"
+          stroke="url(#goldGrad)" stroke-width="1.2" />
+        <path class="loader__stem" d="M50 22v56" stroke="url(#goldGrad)" stroke-width="1.2" />
+      </svg>
+      <div class="loader__meta">
+        <span class="loader__label">AURALEAF · ATELIER</span>
+        <span class="loader__count" id="loaderCount">000</span>
+      </div>
+      <div class="loader__bar"><span id="loaderBar"></span></div>
+    </div>
+    <div class="loader__curtain"></div>
+  </div>
+
+  <!-- ==================== CUSTOM CURSOR ==================== -->
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <span class="cursor__dot"></span>
+    <span class="cursor__ring"></span>
+  </div>
+
+  <!-- ==================== GRAIN ==================== -->
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ==================== NAV ==================== -->
+  <header class="nav" id="nav">
+    <div class="nav__wrap">
+      <a href="index.html" class="brand">
+        <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M20 4c-8 8-12 15-12 22s4 14 12 20c8-6 12-13 12-20s-4-14-12-22z" fill="none" stroke="currentColor"
+            stroke-width="1.2" />
+          <path d="M20 8v28" stroke="currentColor" stroke-width="1.2" />
+          <circle cx="20" cy="20" r="2.5" fill="currentColor" />
+        </svg>
+        <span class="brand__text">
+          <span class="brand__name">Auraleaf</span>
+          <span class="brand__sub">Celestial Atelier</span>
+        </span>
+      </a>
+
+      <nav class="nav__menu" id="navMenu" aria-label="Primary">
+        <a href="index.html" class="nav__link is-active" data-cursor="link">Home</a>
+        <a href="about.html" class="nav__link" data-cursor="link">About Us</a>
+        <a href="shop.html" class="nav__link" data-cursor="link">Shop</a>
+        <a href="contact.html" class="nav__link" data-cursor="link">Contact Us</a>
+      </nav>
+
+      <a href="shop.html" class="btn-gold nav__cta" data-magnetic data-cursor="link">
+        <span>Enter Gallery</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </a>
+
+      <button class="nav__burger" id="navBurger" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ==================== HERO ==================== -->
+    <section class="hero" id="hero">
+      <canvas class="hero__canvas" id="particleCanvas" aria-hidden="true"></canvas>
+
+      <div class="hero__aurora" aria-hidden="true">
+        <span class="aurora aurora--1"></span>
+        <span class="aurora aurora--2"></span>
+        <span class="aurora aurora--3"></span>
+      </div>
+
+      <div class="hero__inner">
+
+        <div class="hero__left">
+          <span class="hero__eyebrow">
+            <i></i> Handmade in Bengaluru · MMXXVI
+          </span>
+
+          <h1 class="hero__title">
+            <span class="hero__line">
+              <span class="hero__word">Where</span>
+            </span>
+            <span class="hero__line">
+              <span class="hero__word hero__word--italic">colour</span>
+              <span class="hero__word">becomes</span>
+            </span>
+            <span class="hero__line">
+              <span class="hero__word hero__word--gold">memory.</span>
+            </span>
+          </h1>
+
+          <p class="hero__lede">
+            Original paintings, brushed stroke by stroke in our midnight studio.
+            Each canvas a small constellation — waiting for a wall to call home.
+          </p>
+
+          <div class="hero__actions">
+            <a href="shop.html" class="btn-gold btn-gold--lg" data-magnetic data-cursor="link">
+              <span>Explore the Collection</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </a>
+            <a href="about.html" class="btn-ghost" data-cursor="link">
+              <span>The Atelier Story</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </a>
+          </div>
+
+          <div class="hero__metrics">
+            <div class="metric">
+              <span class="metric__value" data-count="42">0</span>
+              <span class="metric__label">Originals<br>available</span>
+            </div>
+            <div class="metric">
+              <span class="metric__value" data-count="2400" data-suffix="+">0</span>
+              <span class="metric__label">Works<br>placed</span>
+            </div>
+            <div class="metric">
+              <span class="metric__value" data-count="7">0</span>
+              <span class="metric__label">Years<br>of practice</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero__right" data-tilt-scene>
+          <div class="canvas-stack" data-tilt-layer data-depth="1">
+            <div class="canvas-glow"></div>
+            <figure class="canvas-frame">
+              <img src="./paint1.png" alt="Handmade abstract painting with ochre and rust tones in a studio">
+              <figcaption class="canvas-frame__caption">
+                <span class="canvas-frame__num">N°&nbsp;014</span>
+                <span class="canvas-frame__title">Amber Constellation</span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="hero__badge" data-tilt-layer data-depth="0.6">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <defs>
+                <path id="badgePath" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
+              </defs>
+              <text font-size="7.5" font-weight="600" letter-spacing="3.4" fill="currentColor">
+                <textPath href="#badgePath">ORIGINAL · HANDMADE · SIGNED · ONE OF ONE · </textPath>
+              </text>
+            </svg>
+            <span class="hero__badge-star">✦</span>
+          </div>
+
+          <span class="hero__orbit hero__orbit--a" data-tilt-layer data-depth="1.4" aria-hidden="true"></span>
+          <span class="hero__orbit hero__orbit--b" data-tilt-layer data-depth="1.8" aria-hidden="true"></span>
+        </div>
+
+      </div>
+
+      <div class="hero__scroll" aria-hidden="true">
+        <span>Scroll</span>
+        <i></i>
+      </div>
+    </section>
+
+    <!-- ==================== MARQUEE ==================== -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>Original Works</span><i>✦</i>
+        <span>Slow Made</span><i>✦</i>
+        <span>Signed &amp; Certified</span><i>✦</i>
+        <span>Studio Direct</span><i>✦</i>
+        <span>Shipped Worldwide</span><i>✦</i>
+        <span>Original Works</span><i>✦</i>
+        <span>Slow Made</span><i>✦</i>
+        <span>Signed &amp; Certified</span><i>✦</i>
+        <span>Studio Direct</span><i>✦</i>
+        <span>Shipped Worldwide</span><i>✦</i>
+      </div>
+    </div>
+
+    <!-- ==================== MANIFESTO ==================== -->
+    <section class="manifesto">
+      <div class="container manifesto__inner">
+        <span class="eyebrow" data-reveal>— Our Belief</span>
+        <p class="manifesto__text" data-reveal>
+          We believe a painting isn't decor. It's <em>a pause</em>,
+          <em>a memory</em>, a small universe you get to live inside.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== FEATURED — PINNED HORIZONTAL ==================== -->
+    <section class="featured" id="featured">
+      <div class="featured__intro container" data-reveal>
+        <span class="eyebrow">— Chapter I · Featured Works</span>
+        <h2 class="display">
+          Signature canvases,<br><em>freshly varnished.</em>
+        </h2>
+        <p class="featured__hint">Drag to explore <span>→</span></p>
+      </div>
+
+      <div class="featured__stage" id="featuredStage">
+        <div class="featured__rail" id="featuredRail">
+
+          <article class="artwork" data-cursor="view">
+            <div class="artwork__media">
+              <img src="./paint1.png" alt="Whispering Woods painting">
+              <span class="artwork__tag">Nature</span>
+              <button class="artwork__heart" aria-label="Add Whispering Woods to wishlist">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path
+                    d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z" />
+                </svg>
+              </button>
+            </div>
+            <div class="artwork__meta">
+              <h3>Whispering Woods</h3>
+              <span>₹2,499</span>
+            </div>
+          </article>
+
+          <article class="artwork" data-cursor="view">
+            <div class="artwork__media">
+              <img src="./paint4.jpg"
+                alt="Sunset Reverie painting">
+              <span class="artwork__tag">Landscape</span>
+              <button class="artwork__heart" aria-label="Add Sunset Reverie to wishlist">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path
+                    d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z" />
+                </svg>
+              </button>
+            </div>
+            <div class="artwork__meta">
+              <h3>Sunset Reverie</h3>
+              <span>₹3,299</span>
+            </div>
+          </article>
+
+          <article class="artwork" data-cursor="view">
+            <div class="artwork__media">
+              <img src="./paint8.jpg"
+                alt="Blue Serenity painting">
+              <span class="artwork__tag">Abstract</span>
+              <button class="artwork__heart" aria-label="Add Blue Serenity to wishlist">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path
+                    d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z" />
+                </svg>
+              </button>
+            </div>
+            <div class="artwork__meta">
+              <h3>Blue Serenity</h3>
+              <span>₹2,799</span>
+            </div>
+          </article>
+
+          <article class="artwork" data-cursor="view">
+            <div class="artwork__media">
+              <img src="./paint10.jpg"
+                alt="Blooming Silence painting">
+              <span class="artwork__tag">Floral</span>
+              <button class="artwork__heart" aria-label="Add Blooming Silence to wishlist">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path
+                    d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z" />
+                </svg>
+              </button>
+            </div>
+            <div class="artwork__meta">
+              <h3>Blooming Silence</h3>
+              <span>₹2,199</span>
+            </div>
+          </article>
+
+          <article class="artwork artwork--cta" data-cursor="link">
+            <a href="shop.html" class="artwork__cta">
+              <span>View all</span>
+              <strong>42</strong>
+              <span class="artwork__cta-sub">Original works</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </a>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PHILOSOPHY — 3 PILLARS ==================== -->
+    <section class="pillars">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <span class="eyebrow">— Chapter II · The Practice</span>
+          <h2 class="display">More than paintings.<br><em>Quiet acts of devotion.</em></h2>
+        </header>
+
+        <div class="pillars__grid">
+          <article class="pillar" data-reveal>
+            <span class="pillar__num">01</span>
+            <div class="pillar__icon">
+              <svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="1.2">
+                <circle cx="30" cy="30" r="22" />
+                <path d="M18 42c6-10 18-16 24-14" />
+              </svg>
+            </div>
+            <h3>100% Handmade</h3>
+            <p>Every stroke laid by hand. No prints, no reproductions, no shortcuts.</p>
+          </article>
+
+          <article class="pillar" data-reveal>
+            <span class="pillar__num">02</span>
+            <div class="pillar__icon">
+              <svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="1.2">
+                <path d="M30 8 L50 30 L30 52 L10 30 Z" />
+                <circle cx="30" cy="30" r="6" />
+              </svg>
+            </div>
+            <h3>One of One</h3>
+            <p>Signed, dated, and forever singular. No two canvases will ever match.</p>
+          </article>
+
+          <article class="pillar" data-reveal>
+            <span class="pillar__num">03</span>
+            <div class="pillar__icon">
+              <svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="1.2">
+                <rect x="12" y="20" width="36" height="24" rx="3" />
+                <path d="M22 20v-4a8 8 0 0 1 16 0v4" />
+              </svg>
+            </div>
+            <h3>Arrives Ready</h3>
+            <p>Stretched, varnished, and wrapped in museum-grade care. Unbox and hang.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CTA CLOSER ==================== -->
+    <section class="closer">
+      <div class="container closer__inner">
+        <span class="closer__star" aria-hidden="true">✦</span>
+        <h2 class="display closer__title" data-reveal>
+          Let's find the one<br><em>that belongs to you.</em>
+        </h2>
+        <div class="closer__actions" data-reveal>
+          <a href="shop.html" class="btn-gold btn-gold--lg" data-magnetic data-cursor="link">
+            <span>Browse the Gallery</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
+          <a href="contact.html" class="btn-ghost" data-cursor="link">
+            <span>Commission a Work</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="footer">
+    <div class="container footer__grid">
+
+      <div class="footer__brand">
+        <a href="index.html" class="brand brand--light">
+          <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M20 4c-8 8-12 15-12 22s4 14 12 20c8-6 12-13 12-20s-4-14-12-22z" fill="none" stroke="currentColor"
+              stroke-width="1.2" />
+            <path d="M20 8v28" stroke="currentColor" stroke-width="1.2" />
+            <circle cx="20" cy="20" r="2.5" fill="currentColor" />
+          </svg>
+          <span class="brand__text">
+            <span class="brand__name">Auraleaf</span>
+            <span class="brand__sub">Celestial Atelier</span>
+          </span>
+        </a>
+        <p>Original handmade paintings, crafted slowly in a Bengaluru atelier. Where colour becomes memory.</p>
+        <div class="social">
+          <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.5">
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="17.5" cy="6.5" r=".8" fill="currentColor" />
+            </svg></a>
+          <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.5">
+              <path d="M18 3h-3a5 5 0 0 0-5 5v3H7v4h3v7h4v-7h3l1-4h-4V8a1 1 0 0 1 1-1h3z" />
+            </svg></a>
+          <a href="#" aria-label="Pinterest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.5">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M8 20l4-9M12 8a3 3 0 1 1 0 6" />
+            </svg></a>
+        </div>
+      </div>
+
+      <div class="footer__col">
+        <h4>Navigate</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="shop.html">Shop</a></li>
+          <li><a href="contact.html">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col">
+        <h4>Customer</h4>
+        <ul>
+          <li><a href="#">Shipping Information</a></li>
+          <li><a href="#">Returns &amp; Refunds</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col footer__news">
+        <h4>The List</h4>
+        <p>New collections and studio notes. Quietly delivered.</p>
+        <form class="news" id="newsletterForm">
+          <input type="email" placeholder="your@email.com" aria-label="Email" required>
+          <button type="submit" aria-label="Subscribe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </button>
+        </form>
+      </div>
+
+    </div>
+
+    <!-- ==================== ZEMYST PARTNER / CREATOR SPOTLIGHT ==================== -->
+    <div class="container">
+      <aside class="footer__zemyst" aria-label="Designed &amp; Developed by Zemyst">
+        <a href="https://www.zemyst.com/" target="_blank" rel="noopener noreferrer" class="zemyst-card" data-cursor="link">
+          <div class="zemyst-card__left">
+            <div class="zemyst-card__logo-wrap">
+              <img src="./zemystlogo.jpeg" alt="Zemyst Logo - Clean-Tech &amp; Sustainable Materials" class="zemyst-card__logo" width="58" height="58" loading="lazy">
+            </div>
+            <div class="zemyst-card__content">
+              <span class="zemyst-card__badge">Designed &amp; Developed by Zemyst</span>
+              <p class="zemyst-card__desc">
+                <strong>Zemyst</strong> is a sustainable material and clean-tech startup founded in July 2024 in Tamil Nadu, India, focused on developing circular, compostable alternatives to single-use plastics.
+              </p>
+            </div>
+          </div>
+          <span class="zemyst-card__arrow" aria-hidden="true">
+            <span>Discover Zemyst</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M7 17L17 7M17 7H9M17 7V15" />
+            </svg>
+          </span>
+        </a>
+      </aside>
+    </div>
+
+    <div class="footer__bottom">
+      <div class="container footer__bottom-inner">
+        <span>© 2026 Auraleaf Artistry · All Rights Reserved</span>
+        <span>Designed &amp; Developed by <a href="https://www.zemyst.com/" target="_blank" rel="noopener noreferrer" class="zemyst-credit">Zemyst</a></span>
+        <span>Crafted between dusk &amp; dawn in Bengaluru</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="toTop" id="toTop" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M12 19V5M6 11l6-6 6 6" />
+    </svg>
+  </button>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

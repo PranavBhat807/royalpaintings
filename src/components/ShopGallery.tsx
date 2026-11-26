@@ -1,0 +1,122 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Image from "next/image";
+import { PRODUCTS, formatINR } from "@/data/products";
+import HeartButton from "@/components/HeartButton";
+
+type CategoryFilter = "all" | "abstract" | "nature" | "landscape" | "floral" | "modern";
+type SortOption = "default" | "low" | "high";
+
+const CATEGORIES: { key: CategoryFilter; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "abstract", label: "Abstract" },
+  { key: "nature", label: "Nature" },
+  { key: "landscape", label: "Landscape" },
+  { key: "floral", label: "Floral" },
+  { key: "modern", label: "Modern" },
+];
+
+export default function ShopGallery() {
+  const [activeCat, setActiveCat] = useState<CategoryFilter>("all");
+  const [sortOption, setSortOption] = useState<SortOption>("default");
+
+  const filteredProducts = useMemo(() => {
+    const list =
+      activeCat === "all"
+        ? [...PRODUCTS]
+        : PRODUCTS.filter((p) => p.category === activeCat);
+
+    if (sortOption === "low") {
+      return [...list].sort((a, b) => a.price - b.price);
+    } else if (sortOption === "high") {
+      return [...list].sort((a, b) => b.price - a.price);
+    }
+
+    return list;
+  }, [activeCat, sortOption]);
+
+  const categoryLabel =
+    activeCat === "all"
+      ? "all works"
+      : `“${activeCat.charAt(0).toUpperCase() + activeCat.slice(1)}” works`;
+
+  return (
+    <section className="shop">
+      <div className="container">
+        <div className="shop__toolbar">
+          <div className="pill-group" role="tablist" aria-label="Filter by category">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat.key}
+                className={`pill ${activeCat === cat.key ? "is-active" : ""}`}
+                onClick={() => setActiveCat(cat.key)}
+                role="tab"
+                aria-selected={activeCat === cat.key}
+                data-cursor="link"
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="sortbox">
+            <label htmlFor="sort" className="visually-hidden">
+              Sort
+            </label>
+            <select
+              id="sort"
+              aria-label="Sort paintings"
+              value={sortOption}
+              onChange={(e) => setSortOption(e.target.value as SortOption)}
+              data-cursor="link"
+            >
+              <option value="default">Curator&apos;s pick</option>
+              <option value="low">Price · Low to High</option>
+              <option value="high">Price · High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        <p className="shop__meta">
+          Showing {categoryLabel} · {filteredProducts.length} piece
+          {filteredProducts.length === 1 ? "" : "s"}
+        </p>
+
+        {filteredProducts.length === 0 ? (
+          <p className="shop__empty">
+            No works here yet — try another category.
+          </p>
+        ) : (
+          <div className="mosaic" id="mosaic">
+            {filteredProducts.map((p) => (
+              <article key={p.id} className="tile" data-cursor="view">
+                <div className="tile__media">
+                  <Image
+                    src={p.image}
+                    alt={p.alt}
+                    width={400}
+                    height={500}
+                    style={{ objectFit: "contain" }}
+                    loading="lazy"
+                  />
+                  <span className="tile__cat">
+                    {p.category.charAt(0).toUpperCase() + p.category.slice(1)}
+                  </span>
+                  <HeartButton title={p.title} className="tile__heart" />
+                </div>
+                <div className="tile__meta">
+                  <h3 className="tile__title">{p.title}</h3>
+                  <p className="tile__price">{formatINR(p.price)}</p>
+                  <a href="#mosaic" className="tile__cta" data-cursor="link">
+                    View Details
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
