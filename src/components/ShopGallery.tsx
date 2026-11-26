@@ -2,8 +2,10 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { PRODUCTS, formatINR } from "@/data/products";
 import HeartButton from "@/components/HeartButton";
+import { useCart } from "@/context/CartContext";
 
 type CategoryFilter = "all" | "abstract" | "nature" | "landscape" | "floral" | "modern";
 type SortOption = "default" | "low" | "high";
@@ -18,6 +20,8 @@ const CATEGORIES: { key: CategoryFilter; label: string }[] = [
 ];
 
 export default function ShopGallery() {
+  const router = useRouter();
+  const { addToCart } = useCart();
   const [activeCat, setActiveCat] = useState<CategoryFilter>("all");
   const [sortOption, setSortOption] = useState<SortOption>("default");
 
@@ -108,9 +112,46 @@ export default function ShopGallery() {
                 <div className="tile__meta">
                   <h3 className="tile__title">{p.title}</h3>
                   <p className="tile__price">{formatINR(p.price)}</p>
-                  <a href="#mosaic" className="tile__cta" data-cursor="link">
-                    View Details
-                  </a>
+                  <div className="tile__actions">
+                    <button
+                      type="button"
+                      className="btn-cart"
+                      onClick={() => addToCart(p, true)}
+                      data-cursor="link"
+                      title="Add to Atelier Cart"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                      >
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                        <line x1="3" y1="6" x2="21" y2="6" />
+                        <path d="M16 10a4 4 0 0 1-8 0" />
+                      </svg>
+                      <span>Cart</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-buy"
+                      onClick={() => {
+                        addToCart(p, false);
+                        router.push(`/checkout?productId=${p.id}`);
+                      }}
+                      data-cursor="link"
+                    >
+                      <span>Buy Now</span>
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                      >
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                      </svg>
+                    </button>
+                  </div>
                 </div>
               </article>
             ))}

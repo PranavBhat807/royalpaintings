@@ -3,7 +3,10 @@
 import { useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import HeartButton from "./HeartButton";
+import { useCart } from "@/context/CartContext";
+import { PRODUCTS, Product } from "@/data/products";
 
 interface FeaturedItem {
   id: number;
@@ -51,6 +54,21 @@ const FEATURED: FeaturedItem[] = [
 
 export default function FeaturedRail() {
   const railRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const { addToCart } = useCart();
+
+  const handleBuyNow = (item: (typeof FEATURED)[0]) => {
+    const fullProduct = PRODUCTS.find((p) => p.id === item.id) || {
+      id: item.id,
+      title: item.title,
+      category: item.category.toLowerCase() as Product["category"],
+      price: parseInt(item.price.replace(/\D/g, ""), 10),
+      image: item.image,
+      alt: item.alt,
+    };
+    addToCart(fullProduct, false);
+    router.push(`/checkout?productId=${item.id}`);
+  };
 
   return (
     <div className="featured__stage" id="featuredStage">
@@ -79,8 +97,26 @@ export default function FeaturedRail() {
               <HeartButton title={item.title} className="artwork__heart" />
             </div>
             <div className="artwork__meta">
-              <h3>{item.title}</h3>
-              <span>{item.price}</span>
+              <div>
+                <h3>{item.title}</h3>
+                <span>{item.price}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleBuyNow(item)}
+                className="btn-buy"
+                data-cursor="link"
+              >
+                <span>Buy Now</span>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                >
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </button>
             </div>
           </article>
         ))}

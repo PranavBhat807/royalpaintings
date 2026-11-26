@@ -3,9 +3,9 @@ import ParticleCanvas from "@/components/ParticleCanvas";
 import ShopGallery from "@/components/ShopGallery";
 
 export const metadata: Metadata = {
-  title: "Shop — Auraleaf Artistry",
+  title: "Shop — Artz",
   description:
-    "Explore original handmade paintings from Auraleaf Artistry. Abstract, nature, landscape, floral, and modern works signed and ready to hang.",
+    "Explore original handmade paintings from Artz. Abstract, nature, landscape, floral, and modern works signed and ready to hang.",
 };
 
 export default function ShopPage() {

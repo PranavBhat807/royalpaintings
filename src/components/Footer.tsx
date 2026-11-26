@@ -22,18 +22,15 @@ export default function Footer() {
       <div className="container footer__grid">
         <div className="footer__brand">
           <Link href="/" className="brand brand--light" data-cursor="link">
-            <svg className="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
-              <path
-                d="M20 4c-8 8-12 15-12 22s4 14 12 20c8-6 12-13 12-20s-4-14-12-22z"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.2"
-              />
-              <path d="M20 8v28" stroke="currentColor" strokeWidth="1.2" />
-              <circle cx="20" cy="20" r="2.5" fill="currentColor" />
-            </svg>
+            <Image
+              src="/Logo.jpeg"
+              alt="Artz Logo"
+              width={38}
+              height={38}
+              className="brand__logo-img"
+            />
             <span className="brand__text">
-              <span className="brand__name">Auraleaf</span>
+              <span className="brand__name">Artz</span>
               <span className="brand__sub">Celestial Atelier</span>
             </span>
           </Link>
@@ -102,9 +99,10 @@ export default function Footer() {
         </div>
       </div>
 
+
       <div className="footer__bottom">
         <div className="container footer__bottom-inner">
-          <span>© 2026 Auraleaf Artistry · All Rights Reserved</span>
+          <span>© 2026 Artz · All Rights Reserved</span>
           <span>
             Designed &amp; Developed by{" "}
             <a

@@ -6,13 +6,18 @@ import Preloader from "@/components/Preloader";
 import CustomCursor from "@/components/CustomCursor";
 import Grain from "@/components/Grain";
 import BackToTop from "@/components/BackToTop";
+import CartDrawer from "@/components/CartDrawer";
+import { CartProvider } from "@/context/CartContext";
 
 export const metadata: Metadata = {
-  title: "Auraleaf Artistry — Celestial Atelier of Handmade Paintings",
+  title: "Artz — Celestial Atelier of Handmade Paintings",
   description:
     "Original handmade paintings, crafted slowly in a Bengaluru atelier. Enter a celestial gallery of colour and light.",
+  icons: {
+    icon: "/Logo.jpeg",
+  },
   keywords: [
-    "Auraleaf",
+    "Artz",
     "handmade paintings",
     "Bengaluru art",
     "Zemyst",
@@ -30,13 +35,16 @@ export default function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body>
-        <Preloader />
-        <CustomCursor />
-        <Grain />
-        <Navigation />
-        {children}
-        <Footer />
-        <BackToTop />
+        <CartProvider>
+          <Preloader />
+          <CustomCursor />
+          <Grain />
+          <Navigation />
+          {children}
+          <CartDrawer />
+          <Footer />
+          <BackToTop />
+        </CartProvider>
       </body>
     </html>
   );

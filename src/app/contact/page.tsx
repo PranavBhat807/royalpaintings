@@ -4,9 +4,9 @@ import ParticleCanvas from "@/components/ParticleCanvas";
 import ContactForm from "@/components/ContactForm";
 
 export const metadata: Metadata = {
-  title: "Contact — Auraleaf Artistry",
+  title: "Contact — Artz",
   description:
-    "Get in touch with Auraleaf Artistry for custom paintings, commission enquiries, or atelier visits in Bengaluru.",
+    "Get in touch with Artz for custom paintings, commission enquiries, or atelier visits in Bengaluru.",
 };
 
 export default function ContactPage() {
@@ -38,8 +38,8 @@ export default function ContactPage() {
             <ul className="info">
               <li>
                 <span className="info__label">Email</span>
-                <a href="mailto:hello@auraleafartistry.com" data-cursor="link">
-                  hello@auraleafartistry.com
+                <a href="mailto:hello@artz.com" data-cursor="link">
+                  hello@artz.com
                 </a>
               </li>
               <li>

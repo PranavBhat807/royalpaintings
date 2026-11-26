@@ -3,9 +3,9 @@ import Image from "next/image";
 import ParticleCanvas from "@/components/ParticleCanvas";
 
 export const metadata: Metadata = {
-  title: "About Us — Auraleaf Artistry",
+  title: "About Us — Artz",
   description:
-    "Learn about Auraleaf Artistry's Bengaluru atelier, our philosophy of slow-made handmade original paintings, and our artists.",
+    "Learn about Artz's Bengaluru atelier, our philosophy of slow-made handmade original paintings, and our artists.",
 };
 
 export default function AboutPage() {
@@ -23,7 +23,7 @@ export default function AboutPage() {
             <em>remembers</em> something.
           </h1>
           <p className="page-hero__lede">
-            Auraleaf began in a midnight studio with one easel, two tins of pigment,
+            Artz began in a midnight studio with one easel, two tins of pigment,
             and a belief that art should feel like coming home.
           </p>
         </div>

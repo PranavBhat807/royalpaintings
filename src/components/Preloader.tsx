@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 
 export default function Preloader() {
   const [count, setCount] = useState(0);
@@ -46,47 +47,18 @@ export default function Preloader() {
       }}
     >
       <div className="loader__inner">
-        <svg className="loader__mark" viewBox="0 0 100 100" aria-hidden="true">
-          <defs>
-            <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#F1D9A3" />
-              <stop offset="100%" stopColor="#D4AF6A" />
-            </linearGradient>
-          </defs>
-          <circle
-            className="loader__ring"
-            cx="50"
-            cy="50"
-            r="42"
-            fill="none"
-            stroke="url(#goldGrad)"
-            strokeWidth=".6"
-            opacity=".4"
+        <div className="loader__logo-wrap">
+          <Image
+            src="/Logo.jpeg"
+            alt="Artz Logo"
+            width={84}
+            height={84}
+            className="loader__logo-img"
+            priority
           />
-          <path
-            className="loader__leaf"
-            d="M50 14c-14 14-20 26-20 38s6 24 20 34c14-10 20-22 20-34s-6-24-20-38z"
-            fill="none"
-            stroke="url(#goldGrad)"
-            strokeWidth="1.2"
-            style={{
-              strokeDashoffset: Math.max(0, 200 - count * 2),
-              transition: "stroke-dashoffset 0.05s linear",
-            }}
-          />
-          <path
-            className="loader__stem"
-            d="M50 22v56"
-            stroke="url(#goldGrad)"
-            strokeWidth="1.2"
-            style={{
-              strokeDashoffset: Math.max(0, 60 - count * 0.6),
-              transition: "stroke-dashoffset 0.05s linear",
-            }}
-          />
-        </svg>
+        </div>
         <div className="loader__meta">
-          <span className="loader__label">AURALEAF · ATELIER</span>
+          <span className="loader__label">ARTZ · ATELIER</span>
           <span className="loader__count" id="loaderCount">
             {String(count).padStart(3, "0")}
           </span>

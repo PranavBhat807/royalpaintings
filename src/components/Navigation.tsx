@@ -2,12 +2,15 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useCart } from "@/context/CartContext";
 
 export default function Navigation() {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const { totalCount, setIsCartOpen } = useCart();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -31,18 +34,16 @@ export default function Navigation() {
     <header className={`nav ${isScrolled ? "is-scrolled" : ""}`} id="nav">
       <div className="nav__wrap">
         <Link href="/" className="brand" data-cursor="link" onClick={closeMenu}>
-          <svg className="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
-            <path
-              d="M20 4c-8 8-12 15-12 22s4 14 12 20c8-6 12-13 12-20s-4-14-12-22z"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.2"
-            />
-            <path d="M20 8v28" stroke="currentColor" strokeWidth="1.2" />
-            <circle cx="20" cy="20" r="2.5" fill="currentColor" />
-          </svg>
+          <Image
+            src="/Logo.jpeg"
+            alt="Artz Logo"
+            width={38}
+            height={38}
+            className="brand__logo-img"
+            priority
+          />
           <span className="brand__text">
-            <span className="brand__name">Auraleaf</span>
+            <span className="brand__name">Artz</span>
             <span className="brand__sub">Celestial Atelier</span>
           </span>
         </Link>
@@ -70,6 +71,30 @@ export default function Navigation() {
             );
           })}
         </nav>
+
+        {/* Cart Trigger */}
+        <button
+          type="button"
+          className="nav__cart-btn"
+          onClick={() => setIsCartOpen(true)}
+          aria-label={`Open shopping cart with ${totalCount} items`}
+          data-cursor="link"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+          >
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
+          </svg>
+          <span className="nav__cart-label">Cart</span>
+          {totalCount > 0 && (
+            <span className="nav__cart-badge">{totalCount}</span>
+          )}
+        </button>
 
         <Link
           href="/shop"
