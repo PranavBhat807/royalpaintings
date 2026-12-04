@@ -6,7 +6,9 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import HeartButton from "./HeartButton";
 import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/context/AuthContext";
 import { PRODUCTS, Product } from "@/data/products";
+import { formatConvertedPrice } from "@/lib/currency";
 
 interface FeaturedItem {
   id: number;
@@ -56,8 +58,19 @@ export default function FeaturedRail() {
   const railRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const { addToCart } = useCart();
+  const { user, currency } = useAuth();
+
+  const getItemInrPrice = (item: FeaturedItem) =>
+    PRODUCTS.find((p) => p.id === item.id)?.price ??
+    parseInt(item.price.replace(/\D/g, ""), 10);
 
   const handleBuyNow = (item: (typeof FEATURED)[0]) => {
+    const target = `/checkout?productId=${item.id}`;
+    if (!user) {
+      router.push(`/signin?redirect=${encodeURIComponent(target)}`);
+      return;
+    }
+
     const fullProduct = PRODUCTS.find((p) => p.id === item.id) || {
       id: item.id,
       title: item.title,
@@ -67,7 +80,7 @@ export default function FeaturedRail() {
       alt: item.alt,
     };
     addToCart(fullProduct, false);
-    router.push(`/checkout?productId=${item.id}`);
+    router.push(target);
   };
 
   return (
@@ -99,7 +112,7 @@ export default function FeaturedRail() {
             <div className="artwork__meta">
               <div>
                 <h3>{item.title}</h3>
-                <span>{item.price}</span>
+                <span>{formatConvertedPrice(getItemInrPrice(item), currency)}</span>
               </div>
               <button
                 type="button"
@@ -141,6 +154,15 @@ export default function FeaturedRail() {
           </Link>
         </article>
       </div>
+      {currency.isConverted && (
+        <div className="container">
+          <p className="currency-ref-note">
+            Showing converted prices in {currency.currencyCode} ({currency.currencySymbol}) ·
+            Reference rate as of {currency.rateDate ?? "latest available"} (1 INR ={" "}
+            {currency.exchangeRate} {currency.currencyCode}) · Not a live transaction quote.
+          </p>
+        </div>
+      )}
     </div>
   );
 }

@@ -8,6 +8,9 @@ import Grain from "@/components/Grain";
 import BackToTop from "@/components/BackToTop";
 import CartDrawer from "@/components/CartDrawer";
 import { CartProvider } from "@/context/CartContext";
+import { AuthProvider } from "@/context/AuthContext";
+import { getCurrentUser } from "@/lib/auth";
+import { getCurrencyContextForUser } from "@/lib/exchangeRate";
 
 export const metadata: Metadata = {
   title: "Artz — Celestial Atelier of Handmade Paintings",
@@ -27,24 +30,32 @@ export const metadata: Metadata = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const initialUser = await getCurrentUser();
+  const initialCurrency = await getCurrencyContextForUser(initialUser);
+
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body>
-        <CartProvider>
-          <Preloader />
-          <CustomCursor />
-          <Grain />
-          <Navigation />
-          {children}
-          <CartDrawer />
-          <Footer />
-          <BackToTop />
-        </CartProvider>
+        <AuthProvider
+          initialUser={initialUser}
+          initialCurrency={initialCurrency}
+        >
+          <CartProvider>
+            <Preloader />
+            <CustomCursor />
+            <Grain />
+            <Navigation />
+            {children}
+            <CartDrawer />
+            <Footer />
+            <BackToTop />
+          </CartProvider>
+        </AuthProvider>
       </body>
     </html>
   );

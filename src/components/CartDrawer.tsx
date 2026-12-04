@@ -2,10 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
-import { formatINR } from "@/data/products";
+import { useAuth } from "@/context/AuthContext";
+import { formatConvertedPrice } from "@/lib/currency";
 
 export default function CartDrawer() {
+  const router = useRouter();
+  const { user, currency } = useAuth();
   const {
     cartItems,
     isCartOpen,
@@ -17,6 +21,15 @@ export default function CartDrawer() {
   } = useCart();
 
   if (!isCartOpen) return null;
+
+  const handleCheckout = () => {
+    setIsCartOpen(false);
+    if (!user) {
+      router.push("/signin?redirect=%2Fcheckout");
+      return;
+    }
+    router.push("/checkout");
+  };
 
   return (
     <div className="cart-backdrop" onClick={() => setIsCartOpen(false)}>
@@ -87,7 +100,9 @@ export default function CartDrawer() {
                   <div className="cart-item__info">
                     <span className="cart-item__cat">{product.category}</span>
                     <h4 className="cart-item__title">{product.title}</h4>
-                    <p className="cart-item__price">{formatINR(product.price)}</p>
+                    <p className="cart-item__price">
+                      {formatConvertedPrice(product.price, currency)}
+                    </p>
 
                     <div className="cart-item__controls">
                       <div className="qty-picker">
@@ -136,16 +151,23 @@ export default function CartDrawer() {
             <div className="cart-drawer__summary">
               <span>Subtotal ({totalCount} items)</span>
               <strong className="cart-drawer__total-price">
-                {formatINR(totalPrice)}
+                {formatConvertedPrice(totalPrice, currency)}
               </strong>
             </div>
+            {currency.isConverted && (
+              <p className="currency-ref-note currency-ref-note--compact">
+                Reference rate ({currency.rateDate ?? "latest"}): 1 INR ={" "}
+                {currency.exchangeRate} {currency.currencyCode} · Not a live transaction
+                quote.
+              </p>
+            )}
             <p className="cart-drawer__cod-note">
               ✓ Cash On Delivery (COD) default for this order
             </p>
-            <Link
-              href="/checkout"
+            <button
+              type="button"
               className="btn-gold btn-gold--lg btn-gold--block"
-              onClick={() => setIsCartOpen(false)}
+              onClick={handleCheckout}
               data-cursor="link"
             >
               <span>Proceed to Checkout</span>
@@ -157,7 +179,7 @@ export default function CartDrawer() {
               >
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
-            </Link>
+            </button>
           </div>
         )}
       </aside>

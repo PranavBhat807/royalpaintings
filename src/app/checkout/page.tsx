@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import ParticleCanvas from "@/components/ParticleCanvas";
 import CheckoutFlow from "@/components/CheckoutFlow";
+import { getCurrentUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Checkout — Artz",
@@ -9,7 +11,21 @@ export const metadata: Metadata = {
     "Complete your handmade painting order from Artz. Cash on delivery exclusive with insured doorstep delivery.",
 };
 
-export default function CheckoutPage() {
+export default async function CheckoutPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ productId?: string }>;
+}) {
+  const user = await getCurrentUser();
+  const params = await searchParams;
+
+  if (!user) {
+    const target = params.productId
+      ? `/checkout?productId=${encodeURIComponent(params.productId)}`
+      : "/checkout";
+    redirect(`/signin?redirect=${encodeURIComponent(target)}`);
+  }
+
   return (
     <main className="page-checkout">
       {/* ==================== PAGE HERO ==================== */}

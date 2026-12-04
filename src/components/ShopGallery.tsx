@@ -3,9 +3,11 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { PRODUCTS, formatINR } from "@/data/products";
+import { PRODUCTS } from "@/data/products";
 import HeartButton from "@/components/HeartButton";
 import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/context/AuthContext";
+import { formatConvertedPrice } from "@/lib/currency";
 
 type CategoryFilter = "all" | "abstract" | "nature" | "landscape" | "floral" | "modern";
 type SortOption = "default" | "low" | "high";
@@ -22,6 +24,7 @@ const CATEGORIES: { key: CategoryFilter; label: string }[] = [
 export default function ShopGallery() {
   const router = useRouter();
   const { addToCart } = useCart();
+  const { user, currency } = useAuth();
   const [activeCat, setActiveCat] = useState<CategoryFilter>("all");
   const [sortOption, setSortOption] = useState<SortOption>("default");
 
@@ -82,10 +85,24 @@ export default function ShopGallery() {
           </div>
         </div>
 
-        <p className="shop__meta">
-          Showing {categoryLabel} · {filteredProducts.length} piece
-          {filteredProducts.length === 1 ? "" : "s"}
-        </p>
+        <div className="shop__meta-row">
+          <p className="shop__meta">
+            Showing {categoryLabel} · {filteredProducts.length} piece
+            {filteredProducts.length === 1 ? "" : "s"}
+          </p>
+          {currency.isConverted && (
+            <p className="currency-ref-note">
+              Prices in {currency.currencyCode} ({currency.currencySymbol}) · Reference
+              rate as of {currency.rateDate ?? "latest"} (not a live transaction quote)
+            </p>
+          )}
+          {currency.fallbackToInr && currency.requestedCurrencyCode && (
+            <p className="currency-ref-note">
+              Exchange rate unavailable for {currency.requestedCurrencyCode}; showing
+              original INR prices.
+            </p>
+          )}
+        </div>
 
         {filteredProducts.length === 0 ? (
           <p className="shop__empty">
@@ -111,7 +128,9 @@ export default function ShopGallery() {
                 </div>
                 <div className="tile__meta">
                   <h3 className="tile__title">{p.title}</h3>
-                  <p className="tile__price">{formatINR(p.price)}</p>
+                  <p className="tile__price">
+                    {formatConvertedPrice(p.price, currency)}
+                  </p>
                   <div className="tile__actions">
                     <button
                       type="button"
@@ -136,8 +155,13 @@ export default function ShopGallery() {
                       type="button"
                       className="btn-buy"
                       onClick={() => {
+                        const target = `/checkout?productId=${p.id}`;
+                        if (!user) {
+                          router.push(`/signin?redirect=${encodeURIComponent(target)}`);
+                          return;
+                        }
                         addToCart(p, false);
-                        router.push(`/checkout?productId=${p.id}`);
+                        router.push(target);
                       }}
                       data-cursor="link"
                     >

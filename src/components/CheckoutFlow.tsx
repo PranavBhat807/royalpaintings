@@ -3,15 +3,23 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { PRODUCTS, formatINR } from "@/data/products";
 import { useCart, CartItem } from "@/context/CartContext";
+import { useAuth } from "@/context/AuthContext";
+import { formatConvertedPrice, formatCurrencyPrice } from "@/lib/currency";
 
 interface OrderData {
   orderId: string;
   orderDate: string;
   items: CartItem[];
   totalAmount: number;
+  originalCurrency: string;
+  displayCurrency: string;
+  displayCurrencySymbol: string;
+  exchangeRate: number;
+  exchangeRateDate: string | null;
+  convertedTotalAmount: number;
   totalItemsCount: number;
   fullName: string;
   address: string;
@@ -22,8 +30,10 @@ interface OrderData {
 }
 
 export default function CheckoutFlow() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const productIdParam = searchParams.get("productId");
+  const { user, currency } = useAuth();
 
   const {
     cartItems,
@@ -47,14 +57,15 @@ export default function CheckoutFlow() {
   }, [productIdParam, cartItems, addToCart]);
 
   // Form states
-  const [fullName, setFullName] = useState("");
+  const [fullName, setFullName] = useState(user?.name ?? "");
   const [address, setAddress] = useState("");
   const [pincode, setPincode] = useState("");
   const [mobile, setMobile] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(user?.email ?? "");
 
   // Error states
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const [submitError, setSubmitError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Order placed confirmation state
@@ -101,42 +112,66 @@ export default function CheckoutFlow() {
     return Object.keys(errs).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError("");
 
     if (!validate()) return;
     if (cartItems.length === 0) return;
 
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      const now = new Date();
-      const dateFormatted = now.toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          address: address.trim(),
+          pincode: pincode.trim(),
+          mobile: mobile.trim(),
+          email: email.trim(),
+          items: cartItems.map((item) => ({
+            productId: item.product.id,
+            quantity: item.quantity,
+          })),
+        }),
       });
 
-      const randomNum = Math.floor(100000 + Math.random() * 900000);
-      const newOrder: OrderData = {
-        orderId: `AUR-${randomNum}`,
-        orderDate: dateFormatted,
-        items: [...cartItems],
-        totalAmount: cartTotalPrice,
-        totalItemsCount: cartTotalCount,
-        fullName: fullName.trim(),
-        address: address.trim(),
-        pincode: pincode.trim(),
-        mobile: mobile.trim(),
-        email: email.trim(),
-        paymentMethod: "Cash On Delivery (COD)",
+      if (res.status === 401) {
+        const target = productIdParam
+          ? `/checkout?productId=${encodeURIComponent(productIdParam)}`
+          : "/checkout";
+        router.push(`/signin?redirect=${encodeURIComponent(target)}`);
+        return;
+      }
+
+      const data = (await res.json().catch(() => ({}))) as {
+        order?: OrderData;
+        error?: string;
+        fieldErrors?: { [key: string]: string };
       };
 
-      setConfirmedOrder(newOrder);
+      if (!res.ok || !data.order) {
+        if (data.fieldErrors) {
+          setErrors(data.fieldErrors);
+        }
+        setSubmitError(
+          data.error || "Unable to place your order right now. Please try again."
+        );
+        return;
+      }
+
+      setConfirmedOrder(data.order);
       clearCart();
-      setIsSubmitting(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 600);
+    } catch {
+      setSubmitError(
+        "Network error while reserving your artworks. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Render Confirmation Screen when order is placed
@@ -189,9 +224,32 @@ export default function CheckoutFlow() {
               <div className="order-confirm__row">
                 <span className="order-confirm__label">Amount Due on Delivery</span>
                 <span className="order-confirm__val order-confirm__val--gold">
-                  {formatINR(confirmedOrder.totalAmount)}
+                  {formatCurrencyPrice(
+                    confirmedOrder.convertedTotalAmount,
+                    confirmedOrder.displayCurrency,
+                    confirmedOrder.displayCurrencySymbol
+                  )}
+                  {confirmedOrder.displayCurrency !== "INR" && (
+                    <span className="order-confirm__sub-inr">
+                      {" "}
+                      ({formatINR(confirmedOrder.totalAmount)} base INR)
+                    </span>
+                  )}
                 </span>
               </div>
+              {confirmedOrder.displayCurrency !== "INR" && (
+                <div className="order-confirm__row">
+                  <span className="order-confirm__label">Reference Rate</span>
+                  <span className="order-confirm__val">
+                    1 INR = {confirmedOrder.exchangeRate}{" "}
+                    {confirmedOrder.displayCurrency}
+                    {confirmedOrder.exchangeRateDate
+                      ? ` (${confirmedOrder.exchangeRateDate})`
+                      : ""}
+                    {" · "}Reference rate only
+                  </span>
+                </div>
+              )}
               <div className="order-confirm__row">
                 <span className="order-confirm__label">Delivery Address</span>
                 <span className="order-confirm__val">
@@ -308,7 +366,7 @@ export default function CheckoutFlow() {
                       Quantity: {quantity} · Stretched Canvas
                     </p>
                     <p className="checkout-item__price">
-                      {formatINR(product.price * quantity)}
+                      {formatConvertedPrice(product.price * quantity, currency)}
                     </p>
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "0.4rem" }}>
@@ -345,14 +403,43 @@ export default function CheckoutFlow() {
             <div className="checkout-calc">
               <div className="checkout-calc__row">
                 <span>Artworks Total ({cartTotalCount} items)</span>
-                <span>{formatINR(cartTotalPrice)}</span>
+                <span>{formatConvertedPrice(cartTotalPrice, currency)}</span>
               </div>
+              {currency.isConverted && (
+                <>
+                  <div className="checkout-calc__row">
+                    <span>Base Atelier Total (INR)</span>
+                    <span>{formatINR(cartTotalPrice)}</span>
+                  </div>
+                  <div className="checkout-calc__row">
+                    <span>
+                      Reference Rate ({currency.rateDate ?? "latest"})
+                    </span>
+                    <span>
+                      1 INR = {currency.exchangeRate} {currency.currencyCode}
+                    </span>
+                  </div>
+                </>
+              )}
               <div className="checkout-calc__total">
-                <span>Total Payable</span>
+                <span>Total Payable ({currency.currencyCode})</span>
                 <span className="checkout-calc__total-price">
-                  {formatINR(cartTotalPrice)}
+                  {formatConvertedPrice(cartTotalPrice, currency)}
                 </span>
               </div>
+              {currency.isConverted && (
+                <p className="currency-ref-note currency-ref-note--compact">
+                  Converted prices use Frankfurter reference rates as of{" "}
+                  {currency.rateDate ?? "latest available"} and are not live
+                  transaction quotes.
+                </p>
+              )}
+              {currency.fallbackToInr && currency.requestedCurrencyCode && (
+                <p className="currency-ref-note currency-ref-note--compact">
+                  Conversion for {currency.requestedCurrencyCode} is unavailable;
+                  prices remain in INR.
+                </p>
+              )}
             </div>
 
             {/* Payment Method Section: CASH ON DELIVERY DEFAULT & ONLY */}
@@ -406,6 +493,11 @@ export default function CheckoutFlow() {
             </p>
 
             <form onSubmit={handleSubmit} noValidate className="cform">
+              {submitError && (
+                <div className="auth-alert" role="alert">
+                  {submitError}
+                </div>
+              )}
               {/* 1. Full Name */}
               <div className="fld">
                 <label htmlFor="fullName">Full Name</label>
@@ -539,8 +631,9 @@ export default function CheckoutFlow() {
                 <span>
                   {isSubmitting
                     ? "Reserving Canvases..."
-                    : `Confirm Order with Cash On Delivery (${formatINR(
-                        cartTotalPrice
+                    : `Confirm Order with Cash On Delivery (${formatConvertedPrice(
+                        cartTotalPrice,
+                        currency
                       )})`}
                 </span>
                 <svg
