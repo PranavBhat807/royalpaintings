@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { ensureDatabaseSchema, getPool } from "@/lib/db";
+import {
+  ensureDatabaseSchema,
+  getPool,
+  getSafeDatabaseErrorMessage,
+} from "@/lib/db";
 import { setSessionCookie } from "@/lib/auth";
 import { getCurrencyContextForUser } from "@/lib/exchangeRate";
 import {
@@ -178,7 +182,12 @@ export async function POST(request: Request) {
 
     console.error("Sign up error:", err);
     return NextResponse.json(
-      { error: "Unable to create your account right now. Please try again." },
+      {
+        error: getSafeDatabaseErrorMessage(
+          err,
+          "Unable to create your account right now. Please try again."
+        ),
+      },
       { status: 500 }
     );
   }

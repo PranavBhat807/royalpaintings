@@ -6,10 +6,12 @@ declare global {
 }
 
 function getConnectionString(): string {
-  const url =
+  const rawUrl =
     process.env.DATABASE_URL ||
     process.env.POSTGRES_URL ||
     process.env.POSTGRES_PRISMA_URL;
+
+  const url = rawUrl ? rawUrl.trim().replace(/^["']|["']$/g, "") : "";
 
   if (!url) {
     throw new Error(
@@ -118,4 +120,40 @@ export async function ensureDatabaseSchema(): Promise<void> {
   }
 
   return globalThis.__artzSchemaPromise;
+}
+
+export function getSafeDatabaseErrorMessage(
+  err: unknown,
+  fallback: string
+): string {
+  if (!(err instanceof Error)) return fallback;
+
+  const msg = err.message || "";
+  const rawCode = (err as Error & { code?: unknown }).code;
+  const code = typeof rawCode === "string" ? rawCode : "";
+
+  if (msg.includes("Database connection string is not configured")) {
+    return "Database is not configured on the server (missing DATABASE_URL environment variable).";
+  }
+  if (code === "ECONNREFUSED" || code === "ENOTFOUND" || code === "ETIMEDOUT") {
+    return "Unable to reach the PostgreSQL server. Check DATABASE_URL and database network access.";
+  }
+  if (
+    code === "SELF_SIGNED_CERT_IN_CHAIN" ||
+    code === "DEPTH_ZERO_SELF_SIGNED_CERT" ||
+    msg.toLowerCase().includes("ssl")
+  ) {
+    return "Database SSL connection failed. Check sslmode in your DATABASE_URL.";
+  }
+  if (code === "28P01" || code === "28000") {
+    return "Database authentication failed. Check the username/password in DATABASE_URL.";
+  }
+  if (code === "3D000") {
+    return "Target database does not exist. Check the database name in DATABASE_URL.";
+  }
+  if (code === "42501") {
+    return "Database user lacks permission to create or write to tables.";
+  }
+
+  return fallback;
 }

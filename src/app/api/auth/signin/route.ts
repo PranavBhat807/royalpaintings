@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { ensureDatabaseSchema, getPool } from "@/lib/db";
+import {
+  ensureDatabaseSchema,
+  getPool,
+  getSafeDatabaseErrorMessage,
+} from "@/lib/db";
 import { setSessionCookie } from "@/lib/auth";
 import { getCurrencyContextForUser } from "@/lib/exchangeRate";
 import type { SafeUser } from "@/types/auth";
@@ -97,7 +101,12 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("Sign in error:", err);
     return NextResponse.json(
-      { error: "Unable to sign in right now. Please try again." },
+      {
+        error: getSafeDatabaseErrorMessage(
+          err,
+          "Unable to sign in right now. Please try again."
+        ),
+      },
       { status: 500 }
     );
   }

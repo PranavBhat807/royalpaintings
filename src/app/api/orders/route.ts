@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { getCurrentUser } from "@/lib/auth";
-import { ensureDatabaseSchema, getPool } from "@/lib/db";
+import {
+  ensureDatabaseSchema,
+  getPool,
+  getSafeDatabaseErrorMessage,
+} from "@/lib/db";
 import { getCurrencyContextForUser } from "@/lib/exchangeRate";
 import { convertPrice } from "@/lib/currency";
 import { PRODUCTS, Product } from "@/data/products";
@@ -235,7 +239,12 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("Order creation error:", err);
     return NextResponse.json(
-      { error: "Unable to place your order right now. Please try again." },
+      {
+        error: getSafeDatabaseErrorMessage(
+          err,
+          "Unable to place your order right now. Please try again."
+        ),
+      },
       { status: 500 }
     );
   }

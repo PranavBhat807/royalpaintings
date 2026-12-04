@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  outputFileTracingIncludes: {
+    "/*": ["./src/app/nationality_currency_list.csv"],
+  },
 };
 
 export default nextConfig;
