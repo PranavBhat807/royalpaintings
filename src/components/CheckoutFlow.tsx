@@ -4,10 +4,14 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { PRODUCTS, formatINR } from "@/data/products";
 import { useCart, CartItem } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
-import { formatConvertedPrice, formatCurrencyPrice } from "@/lib/currency";
+import {
+  formatConvertedPrice,
+  formatCurrencyPrice,
+  formatINR,
+} from "@/lib/currency";
+import type { Product } from "@/types/product";
 
 interface OrderData {
   orderId: string;
@@ -43,17 +47,33 @@ export default function CheckoutFlow() {
     totalCount: cartTotalCount,
     removeFromCart,
     updateQuantity,
+    updateCustomization,
   } = useCart();
 
-  // If user came via /checkout?productId=X and cart is empty, add the product
+  const [openCustomId, setOpenCustomId] = useState<number | null>(null);
+
+  // If user came via /checkout?productId=X and product is not in cart yet, fetch from DB API and add it
   useEffect(() => {
-    if (productIdParam) {
-      const prodId = Number(productIdParam);
-      const targetProd = PRODUCTS.find((p) => p.id === prodId);
-      if (targetProd && !cartItems.some((item) => item.product.id === prodId)) {
-        addToCart(targetProd, false);
-      }
-    }
+    if (!productIdParam) return;
+    const prodId = Number(productIdParam);
+    if (!Number.isInteger(prodId) || prodId <= 0) return;
+    if (cartItems.some((item) => item.product.id === prodId)) return;
+
+    let cancelled = false;
+    fetch(`/api/products/${prodId}`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { product?: Product } | null) => {
+        if (!cancelled && data?.product) {
+          addToCart(data.product, false);
+        }
+      })
+      .catch(() => {
+        // Ignore transient lookup errors
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [productIdParam, cartItems, addToCart]);
 
   // Form states
@@ -134,6 +154,9 @@ export default function CheckoutFlow() {
           items: cartItems.map((item) => ({
             productId: item.product.id,
             quantity: item.quantity,
+            ...(item.customizationNote
+              ? { customizationNote: item.customizationNote }
+              : {}),
           })),
         }),
       });
@@ -210,7 +233,11 @@ export default function CheckoutFlow() {
                   {confirmedOrder.items
                     .map(
                       (item) =>
-                        `${item.product.title} (×${item.quantity})`
+                        `${item.product.title} (×${item.quantity})${
+                          item.customizationNote
+                            ? ` [Custom: ${item.customizationNote}]`
+                            : ""
+                        }`
                     )
                     .join(", ")}
                 </span>
@@ -346,7 +373,7 @@ export default function CheckoutFlow() {
 
             {/* List of Cart Items */}
             <div style={{ display: "flex", flexDirection: "column", gap: "1rem", marginBottom: "1.5rem" }}>
-              {cartItems.map(({ product, quantity }) => (
+              {cartItems.map(({ product, quantity, customizationNote }) => (
                 <div key={product.id} className="checkout-item" style={{ marginBottom: "0" }}>
                   <div className="checkout-item__thumb">
                     <Image
@@ -363,8 +390,45 @@ export default function CheckoutFlow() {
                     </span>
                     <h4>{product.title}</h4>
                     <p className="checkout-item__spec">
-                      Quantity: {quantity} · Stretched Canvas
+                      Quantity: {quantity}
+                      {product.dimensions ? ` · ${product.dimensions}` : ""} ·
+                      Stretched Canvas
                     </p>
+                    {customizationNote && (
+                      <p className="cart-item__custom-note">
+                        <strong>Customization:</strong> {customizationNote}
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      className="tile__desc-toggle"
+                      onClick={() =>
+                        setOpenCustomId((prev) =>
+                          prev === product.id ? null : product.id
+                        )
+                      }
+                      data-cursor="link"
+                    >
+                      {openCustomId === product.id
+                        ? "Done editing customization"
+                        : customizationNote
+                        ? "Edit customization instructions"
+                        : "Want to Customize This Painting?"}
+                    </button>
+                    {openCustomId === product.id && (
+                      <div className="tile__custom-box" style={{ marginTop: "0.45rem" }}>
+                        <textarea
+                          rows={2}
+                          maxLength={1000}
+                          placeholder="e.g. Change colours, modify dimensions, change frame..."
+                          value={customizationNote ?? ""}
+                          onChange={(e) =>
+                            updateCustomization(product.id, e.target.value)
+                          }
+                          data-cursor="link"
+                        />
+                      </div>
+                    )}
                     <p className="checkout-item__price">
                       {formatConvertedPrice(product.price * quantity, currency)}
                     </p>

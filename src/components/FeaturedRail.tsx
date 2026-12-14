@@ -1,85 +1,36 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import HeartButton from "./HeartButton";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
-import { PRODUCTS, Product } from "@/data/products";
 import { formatConvertedPrice } from "@/lib/currency";
+import type { Product } from "@/types/product";
 
-interface FeaturedItem {
-  id: number;
-  title: string;
-  category: string;
-  price: string;
-  image: string;
-  alt: string;
+interface FeaturedRailProps {
+  products: Product[];
 }
 
-const FEATURED: FeaturedItem[] = [
-  {
-    id: 1,
-    title: "Whispering Woods",
-    category: "Nature",
-    price: "₹2,499",
-    image: "/paint1.png",
-    alt: "Whispering Woods painting",
-  },
-  {
-    id: 2,
-    title: "Sunset Reverie",
-    category: "Landscape",
-    price: "₹3,299",
-    image: "/paint4.jpg",
-    alt: "Sunset Reverie painting",
-  },
-  {
-    id: 3,
-    title: "Blue Serenity",
-    category: "Abstract",
-    price: "₹2,799",
-    image: "/paint8.jpg",
-    alt: "Blue Serenity painting",
-  },
-  {
-    id: 4,
-    title: "Blooming Silence",
-    category: "Floral",
-    price: "₹2,199",
-    image: "/paint10.jpg",
-    alt: "Blooming Silence painting",
-  },
-];
-
-export default function FeaturedRail() {
+export default function FeaturedRail({ products }: FeaturedRailProps) {
   const railRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const { addToCart } = useCart();
   const { user, currency } = useAuth();
+  const [customOpenIds, setCustomOpenIds] = useState<Record<number, boolean>>({});
+  const [customNotes, setCustomNotes] = useState<Record<number, string>>({});
 
-  const getItemInrPrice = (item: FeaturedItem) =>
-    PRODUCTS.find((p) => p.id === item.id)?.price ??
-    parseInt(item.price.replace(/\D/g, ""), 10);
-
-  const handleBuyNow = (item: (typeof FEATURED)[0]) => {
+  const handleBuyNow = (item: Product) => {
     const target = `/checkout?productId=${item.id}`;
+    const note = customNotes[item.id]?.trim() || undefined;
+    addToCart(item, false, note);
     if (!user) {
       router.push(`/signin?redirect=${encodeURIComponent(target)}`);
       return;
     }
 
-    const fullProduct = PRODUCTS.find((p) => p.id === item.id) || {
-      id: item.id,
-      title: item.title,
-      category: item.category.toLowerCase() as Product["category"],
-      price: parseInt(item.price.replace(/\D/g, ""), 10),
-      image: item.image,
-      alt: item.alt,
-    };
-    addToCart(fullProduct, false);
     router.push(target);
   };
 
@@ -91,7 +42,7 @@ export default function FeaturedRail() {
         ref={railRef}
         style={{ overflowX: "auto", scrollSnapType: "x mandatory", scrollbarWidth: "none" }}
       >
-        {FEATURED.map((item) => (
+        {products.map((item) => (
           <article
             key={item.id}
             className="artwork"
@@ -106,13 +57,65 @@ export default function FeaturedRail() {
                 height={450}
                 style={{ objectFit: "contain" }}
               />
-              <span className="artwork__tag">{item.category}</span>
+              <span className="artwork__tag">
+                {item.category.charAt(0).toUpperCase() + item.category.slice(1)}
+              </span>
               <HeartButton title={item.title} className="artwork__heart" />
             </div>
             <div className="artwork__meta">
-              <div>
+              <div style={{ flex: 1, minWidth: 0 }}>
                 <h3>{item.title}</h3>
-                <span>{formatConvertedPrice(getItemInrPrice(item), currency)}</span>
+                <div className="artwork__price-row">
+                  <span>{formatConvertedPrice(item.price, currency)}</span>
+                  {item.dimensions && (
+                    <p className="artwork__dimensions">{item.dimensions}</p>
+                  )}
+                </div>
+                {item.description && (
+                  <p className="artwork__description">{item.description}</p>
+                )}
+                <div className="tile__custom-wrap" style={{ marginTop: "0.4rem" }}>
+                  <button
+                    type="button"
+                    className="tile__custom-trigger"
+                    aria-expanded={Boolean(customOpenIds[item.id])}
+                    onClick={() =>
+                      setCustomOpenIds((prev) => ({
+                        ...prev,
+                        [item.id]: !prev[item.id],
+                      }))
+                    }
+                    data-cursor="link"
+                  >
+                    <span>Want to Customize This Painting?</span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      className={customOpenIds[item.id] ? "is-open" : ""}
+                    >
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                  </button>
+                  {customOpenIds[item.id] && (
+                    <div className="tile__custom-box">
+                      <textarea
+                        rows={2}
+                        maxLength={1000}
+                        placeholder="e.g. Change colours, dimensions, frame..."
+                        value={customNotes[item.id] ?? ""}
+                        onChange={(e) =>
+                          setCustomNotes((prev) => ({
+                            ...prev,
+                            [item.id]: e.target.value,
+                          }))
+                        }
+                        data-cursor="link"
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
               <button
                 type="button"
@@ -141,7 +144,7 @@ export default function FeaturedRail() {
         >
           <Link href="/shop" className="artwork__cta">
             <span>View all</span>
-            <strong>42</strong>
+            <strong>{products.length > 0 ? products.length : "Gallery"}</strong>
             <span className="artwork__cta-sub">Original works</span>
             <svg
               viewBox="0 0 24 24"

@@ -8,18 +8,21 @@ import {
 } from "@/lib/db";
 import { getCurrencyContextForUser } from "@/lib/exchangeRate";
 import { convertPrice } from "@/lib/currency";
-import { PRODUCTS, Product } from "@/data/products";
+import { getProductById } from "@/lib/productsRepo";
+import type { Product } from "@/types/product";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface IncomingOrderItem {
   productId: number;
   quantity: number;
+  customizationNote?: string;
 }
 
 interface VerifiedOrderItem {
   product: Product;
   quantity: number;
+  customizationNote?: string;
 }
 
 export async function POST(request: Request) {
@@ -103,7 +106,7 @@ export async function POST(request: Request) {
         );
       }
 
-      const product = PRODUCTS.find((p) => p.id === productId);
+      const product = await getProductById(productId);
       if (!product) {
         return NextResponse.json(
           { error: `Artwork #${productId} was not found in catalog.` },
@@ -111,7 +114,24 @@ export async function POST(request: Request) {
         );
       }
 
-      verifiedItems.push({ product, quantity });
+      const rawNote =
+        typeof raw?.customizationNote === "string"
+          ? raw.customizationNote.trim()
+          : "";
+      if (rawNote.length > 1000) {
+        return NextResponse.json(
+          {
+            error: `Customization instructions for "${product.title}" must be 1000 characters or fewer.`,
+          },
+          { status: 400 }
+        );
+      }
+
+      verifiedItems.push({
+        product,
+        quantity,
+        ...(rawNote ? { customizationNote: rawNote } : {}),
+      });
     }
 
     if (Object.keys(fieldErrors).length > 0) {
@@ -187,6 +207,9 @@ export async function POST(request: Request) {
             displayCurrency: currency.currencyCode,
             exchangeRate: currency.exchangeRate,
             quantity: item.quantity,
+            ...(item.customizationNote
+              ? { customizationNote: item.customizationNote }
+              : {}),
           }))
         ),
         totalAmount,
@@ -201,6 +224,29 @@ export async function POST(request: Request) {
     );
 
     const saved = inserted.rows[0];
+
+    for (const item of verifiedItems) {
+      if (item.customizationNote) {
+        await pool.query(
+          `INSERT INTO painting_customizations (
+            order_id,
+            user_id,
+            product_id,
+            product_title,
+            instructions,
+            status
+          ) VALUES ($1, $2, $3, $4, $5, 'Pending')`,
+          [
+            saved.id,
+            user.id,
+            item.product.id,
+            item.product.title,
+            item.customizationNote,
+          ]
+        );
+      }
+    }
+
     const orderDate = (
       saved.created_at instanceof Date
         ? saved.created_at

@@ -86,7 +86,7 @@ export default function CartDrawer() {
             </div>
           ) : (
             <ul className="cart-drawer__items">
-              {cartItems.map(({ product, quantity }) => (
+              {cartItems.map(({ product, quantity, customizationNote }) => (
                 <li key={product.id} className="cart-item">
                   <div className="cart-item__media">
                     <Image
@@ -100,6 +100,16 @@ export default function CartDrawer() {
                   <div className="cart-item__info">
                     <span className="cart-item__cat">{product.category}</span>
                     <h4 className="cart-item__title">{product.title}</h4>
+                    {product.dimensions && (
+                      <p className="cart-item__dimensions">
+                        {product.dimensions}
+                      </p>
+                    )}
+                    {customizationNote && (
+                      <p className="cart-item__custom-note">
+                        <strong>Customization:</strong> {customizationNote}
+                      </p>
+                    )}
                     <p className="cart-item__price">
                       {formatConvertedPrice(product.price, currency)}
                     </p>

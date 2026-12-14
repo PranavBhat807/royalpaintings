@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import ParticleCanvas from "@/components/ParticleCanvas";
 import ShopGallery from "@/components/ShopGallery";
+import { listProducts } from "@/lib/productsRepo";
+import type { Product } from "@/types/product";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Shop — Artz",
@@ -8,28 +12,21 @@ export const metadata: Metadata = {
     "Explore original handmade paintings from Artz. Abstract, nature, landscape, floral, and modern works signed and ready to hang.",
 };
 
-export default function ShopPage() {
+export default async function ShopPage() {
+  let products: Product[] = [];
+  let loadError: string | null = null;
+
+  try {
+    products = await listProducts();
+  } catch (err) {
+    console.error("Failed to load shop products:", err);
+    loadError = "Unable to load paintings right now. Please try again shortly.";
+  }
+
   return (
     <main className="page-shop">
-      {/* ==================== PAGE HERO ==================== */}
-      <section className="page-hero page-hero--shop">
-        <ParticleCanvas className="page-hero__canvas" id="particleCanvas" />
-        <div className="container page-hero__inner">
-          <span className="eyebrow hero__eyebrow">
-            <i></i> The Collection · 2026
-          </span>
-          <h1 className="display page-hero__title">
-            The full<br />
-            <em>constellation.</em>
-          </h1>
-          <p className="page-hero__lede">
-            Every canvas is one of one. Signed, varnished, and shipped ready to hang.
-          </p>
-        </div>
-      </section>
-
       {/* ==================== SHOP GALLERY ==================== */}
-      <ShopGallery />
+      <ShopGallery initialProducts={products} loadError={loadError} />
     </main>
   );
 }

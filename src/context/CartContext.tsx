@@ -1,18 +1,24 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { Product } from "@/data/products";
+import type { Product } from "@/types/product";
 
 export interface CartItem {
   product: Product;
   quantity: number;
+  customizationNote?: string;
 }
 
 interface CartContextType {
   cartItems: CartItem[];
-  addToCart: (product: Product, openDrawer?: boolean) => void;
+  addToCart: (
+    product: Product,
+    openDrawer?: boolean,
+    customizationNote?: string
+  ) => void;
   removeFromCart: (productId: number) => void;
   updateQuantity: (productId: number, quantity: number) => void;
+  updateCustomization: (productId: number, note: string) => void;
   clearCart: () => void;
   isCartOpen: boolean;
   setIsCartOpen: (open: boolean) => void;
@@ -56,17 +62,33 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [cartItems, isHydrated]);
 
-  const addToCart = (product: Product, openDrawer = true) => {
+  const addToCart = (
+    product: Product,
+    openDrawer = true,
+    customizationNote?: string
+  ) => {
+    const cleanNote = customizationNote?.trim();
     setCartItems((prev) => {
       const existing = prev.find((item) => item.product.id === product.id);
       if (existing) {
         return prev.map((item) =>
           item.product.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
+            ? {
+                ...item,
+                quantity: item.quantity + 1,
+                ...(cleanNote ? { customizationNote: cleanNote } : {}),
+              }
             : item
         );
       }
-      return [...prev, { product, quantity: 1 }];
+      return [
+        ...prev,
+        {
+          product,
+          quantity: 1,
+          ...(cleanNote ? { customizationNote: cleanNote } : {}),
+        },
+      ];
     });
 
     if (openDrawer) {
@@ -86,6 +108,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setCartItems((prev) =>
       prev.map((item) =>
         item.product.id === productId ? { ...item, quantity } : item
+      )
+    );
+  };
+
+  const updateCustomization = (productId: number, note: string) => {
+    const cleanNote = note.trim();
+    setCartItems((prev) =>
+      prev.map((item) =>
+        item.product.id === productId
+          ? {
+              ...item,
+              customizationNote: cleanNote || undefined,
+            }
+          : item
       )
     );
   };
@@ -112,6 +148,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         addToCart,
         removeFromCart,
         updateQuantity,
+        updateCustomization,
         clearCart,
         isCartOpen,
         setIsCartOpen,

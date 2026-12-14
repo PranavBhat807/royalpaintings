@@ -3,8 +3,18 @@ import ParticleCanvas from "@/components/ParticleCanvas";
 import HeroTilt from "@/components/HeroTilt";
 import HeroMetrics from "@/components/HeroMetrics";
 import FeaturedRail from "@/components/FeaturedRail";
+import { listProducts } from "@/lib/productsRepo";
+import type { Product } from "@/types/product";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  let featuredProducts: Product[] = [];
+  try {
+    featuredProducts = await listProducts({ limit: 4 });
+  } catch (err) {
+    console.error("Failed to load featured products:", err);
+  }
   return (
     <main className="page-home">
       {/* ==================== HERO ==================== */}
@@ -123,7 +133,7 @@ export default function Home() {
           </p>
         </div>
 
-        <FeaturedRail />
+        <FeaturedRail products={featuredProducts} />
       </section>
 
       {/* ==================== PHILOSOPHY — 3 PILLARS ==================== */}

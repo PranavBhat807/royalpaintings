@@ -51,6 +51,10 @@ export function formatCurrencyPrice(
   }
 }
 
+export function formatINR(price: number): string {
+  return "₹" + price.toLocaleString("en-IN");
+}
+
 export function formatConvertedPrice(
   originalPriceINR: number,
   currency: CurrencyState

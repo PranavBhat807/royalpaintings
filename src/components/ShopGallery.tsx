@@ -3,11 +3,16 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { PRODUCTS } from "@/data/products";
 import HeartButton from "@/components/HeartButton";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { formatConvertedPrice } from "@/lib/currency";
+import type { Product } from "@/types/product";
+
+interface ShopGalleryProps {
+  initialProducts: Product[];
+  loadError?: string | null;
+}
 
 type CategoryFilter = "all" | "abstract" | "nature" | "landscape" | "floral" | "modern";
 type SortOption = "default" | "low" | "high";
@@ -21,18 +26,32 @@ const CATEGORIES: { key: CategoryFilter; label: string }[] = [
   { key: "modern", label: "Modern" },
 ];
 
-export default function ShopGallery() {
+export default function ShopGallery({
+  initialProducts,
+  loadError = null,
+}: ShopGalleryProps) {
   const router = useRouter();
   const { addToCart } = useCart();
   const { user, currency } = useAuth();
   const [activeCat, setActiveCat] = useState<CategoryFilter>("all");
   const [sortOption, setSortOption] = useState<SortOption>("default");
+  const [expandedIds, setExpandedIds] = useState<Record<number, boolean>>({});
+  const [customOpenIds, setCustomOpenIds] = useState<Record<number, boolean>>({});
+  const [customNotes, setCustomNotes] = useState<Record<number, string>>({});
+
+  const toggleDescription = (id: number) => {
+    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const toggleCustomize = (id: number) => {
+    setCustomOpenIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   const filteredProducts = useMemo(() => {
     const list =
       activeCat === "all"
-        ? [...PRODUCTS]
-        : PRODUCTS.filter((p) => p.category === activeCat);
+        ? [...initialProducts]
+        : initialProducts.filter((p) => p.category === activeCat);
 
     if (sortOption === "low") {
       return [...list].sort((a, b) => a.price - b.price);
@@ -41,7 +60,7 @@ export default function ShopGallery() {
     }
 
     return list;
-  }, [activeCat, sortOption]);
+  }, [activeCat, sortOption, initialProducts]);
 
   const categoryLabel =
     activeCat === "all"
@@ -104,9 +123,11 @@ export default function ShopGallery() {
           )}
         </div>
 
-        {filteredProducts.length === 0 ? (
+        {loadError ? (
+          <p className="shop__empty">{loadError}</p>
+        ) : filteredProducts.length === 0 ? (
           <p className="shop__empty">
-            No works here yet — try another category.
+            No works here yet — check back soon or try another category.
           </p>
         ) : (
           <div className="mosaic" id="mosaic">
@@ -128,14 +149,78 @@ export default function ShopGallery() {
                 </div>
                 <div className="tile__meta">
                   <h3 className="tile__title">{p.title}</h3>
-                  <p className="tile__price">
-                    {formatConvertedPrice(p.price, currency)}
-                  </p>
+                  <div className="tile__price-row">
+                    <p className="tile__price">
+                      {formatConvertedPrice(p.price, currency)}
+                    </p>
+                    {p.dimensions && (
+                      <p className="tile__dimensions">{p.dimensions}</p>
+                    )}
+                  </div>
+                  {p.description && (
+                    <div className="tile__desc-wrap">
+                      <p
+                        className={`tile__description ${expandedIds[p.id] ? "is-expanded" : ""
+                          }`}
+                      >
+                        {p.description}
+                      </p>
+                      {p.description.length > 85 && (
+                        <button
+                          type="button"
+                          className="tile__desc-toggle"
+                          onClick={() => toggleDescription(p.id)}
+                          data-cursor="link"
+                        >
+                          {expandedIds[p.id] ? "Show less" : "Read more"}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  <div className="tile__custom-wrap">
+                    <button
+                      type="button"
+                      className="tile__custom-trigger"
+                      aria-expanded={Boolean(customOpenIds[p.id])}
+                      onClick={() => toggleCustomize(p.id)}
+                      data-cursor="link"
+                    >
+                      <span>Want to Customize This Painting?</span>
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        className={customOpenIds[p.id] ? "is-open" : ""}
+                      >
+                        <polyline points="6 9 12 15 18 9" />
+                      </svg>
+                    </button>
+                    {customOpenIds[p.id] && (
+                      <div className="tile__custom-box">
+                        <textarea
+                          rows={2}
+                          maxLength={1000}
+                          placeholder="e.g. Change colours, modify dimensions, add/remove elements, change frame..."
+                          value={customNotes[p.id] ?? ""}
+                          onChange={(e) =>
+                            setCustomNotes((prev) => ({
+                              ...prev,
+                              [p.id]: e.target.value,
+                            }))
+                          }
+                          data-cursor="link"
+                        />
+                      </div>
+                    )}
+                  </div>
                   <div className="tile__actions">
                     <button
                       type="button"
                       className="btn-cart"
-                      onClick={() => addToCart(p, true)}
+                      onClick={() =>
+                        addToCart(p, true, customNotes[p.id]?.trim() || undefined)
+                      }
                       data-cursor="link"
                       title="Add to Atelier Cart"
                     >
@@ -156,11 +241,12 @@ export default function ShopGallery() {
                       className="btn-buy"
                       onClick={() => {
                         const target = `/checkout?productId=${p.id}`;
+                        const note = customNotes[p.id]?.trim() || undefined;
+                        addToCart(p, false, note);
                         if (!user) {
                           router.push(`/signin?redirect=${encodeURIComponent(target)}`);
                           return;
                         }
-                        addToCart(p, false);
                         router.push(target);
                       }}
                       data-cursor="link"

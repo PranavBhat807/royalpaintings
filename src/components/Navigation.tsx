@@ -73,6 +73,7 @@ export default function Navigation() {
     { href: "/", label: "Home" },
     { href: "/about", label: "About Us" },
     { href: "/shop", label: "Shop" },
+    { href: "/custom-painting", label: "Custom Painting" },
     { href: "/contact", label: "Contact Us" },
   ];
 
